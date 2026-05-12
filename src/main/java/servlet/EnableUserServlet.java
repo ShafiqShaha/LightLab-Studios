@@ -1,0 +1,83 @@
+package servlet;
+
+import java.io.IOException;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import util.DBConnection;
+
+@WebServlet("/EnableUserServlet")
+
+public class EnableUserServlet extends HttpServlet {
+
+    protected void doGet(HttpServletRequest request,
+                         HttpServletResponse response)
+            throws ServletException, IOException {
+
+        String userID =
+                request.getParameter("id");
+
+        Connection conn = null;
+
+        PreparedStatement ps = null;
+
+        try {
+
+            conn =
+                    DBConnection.getConnection();
+
+            String sql =
+                    "UPDATE USERS " +
+                            "SET AccountStatus='ACTIVE' " +
+                            "WHERE UserID=?";
+
+            ps =
+                    conn.prepareStatement(sql);
+
+            ps.setInt(1,
+                    Integer.parseInt(userID));
+
+            ps.executeUpdate();
+
+            response.sendRedirect(
+                    "manage-users.jsp?success=enabled"
+            );
+
+        } catch(Exception e) {
+
+            e.printStackTrace();
+
+        } finally {
+
+            try {
+
+                if(ps != null) {
+
+                    ps.close();
+                }
+
+            } catch(Exception e) {
+
+                e.printStackTrace();
+            }
+
+            try {
+
+                if(conn != null) {
+
+                    conn.close();
+                }
+
+            } catch(Exception e) {
+
+                e.printStackTrace();
+            }
+        }
+    }
+}
