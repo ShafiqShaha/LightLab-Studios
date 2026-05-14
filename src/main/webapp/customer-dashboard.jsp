@@ -75,7 +75,7 @@
             Booking
         </a>
 
-        <a href="booking-history.jsp">
+        <a href="customer-booking-history.jsp">
             Booking History
         </a>
 

@@ -1,9 +1,9 @@
 package servlet;
 
-import java.sql.ResultSet;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -15,124 +15,95 @@ import jakarta.servlet.http.HttpSession;
 import util.DBConnection;
 
 @WebServlet("/BookingServlet")
-
 public class BookingServlet extends HttpServlet {
 
     protected void doPost(HttpServletRequest request,
                           HttpServletResponse response)
             throws ServletException, IOException {
 
-        // SESSION
-
-        HttpSession session =
-                request.getSession();
+        HttpSession session = request.getSession();
 
         Integer customerID =
                 (Integer) session.getAttribute("userID");
 
         // CHECK LOGIN
-
         if (customerID == null) {
-
-            response.sendRedirect(
-                    "authentication.jsp"
-            );
-
+            response.sendRedirect("authentication.jsp");
             return;
         }
 
         // GET FORM DATA
-
-        String contactName =
-                request.getParameter("contactName");
-
-        String contactPhone =
-                request.getParameter("contactPhone");
-
-        String contactEmail =
-                request.getParameter("contactEmail");
-
-        String packageID =
-                request.getParameter("packageID");
-
-        String eventDate =
-                request.getParameter("eventDate");
-
-        String eventTime =
-                request.getParameter("eventTime");
-
-        String eventAddress =
-                request.getParameter("eventAddress");
-
-        String additionalDetails =
-                request.getParameter("additionalDetails");
+        String contactName = request.getParameter("contactName");
+        String contactPhone = request.getParameter("contactPhone");
+        String contactEmail = request.getParameter("contactEmail");
+        String packageID = request.getParameter("packageID");
+        String eventDate = request.getParameter("eventDate");
+        String eventTime = request.getParameter("eventTime");
+        String eventAddress = request.getParameter("eventAddress");
+        String additionalDetails = request.getParameter("additionalDetails");
 
         Connection conn = null;
-
         PreparedStatement ps = null;
         PreparedStatement countPs = null;
+        PreparedStatement pricePs = null;
 
         ResultSet countRs = null;
+        ResultSet priceRs = null;
 
         try {
-
-            // DATABASE CONNECTION
 
             conn = DBConnection.getConnection();
 
             // ========================================
-// ROUND ROBIN STAFF ASSIGNMENT
-// ========================================
+            // ROUND ROBIN STAFF ASSIGNMENT
+            // ========================================
 
             int assignedStaffID = 2;
 
-/*
-    STAFF IDs:
-
-    2 = LLS001
-    3 = LLS002
-    4 = LLS003
-*/
-
-// GET TOTAL BOOKINGS
-
-            String countSql =
-                    "SELECT COUNT(*) FROM BOOKING";
-
-            countPs =
-                    conn.prepareStatement(countSql);
-
-            countRs =
-                    countPs.executeQuery();
+            String countSql = "SELECT COUNT(*) FROM BOOKING";
+            countPs = conn.prepareStatement(countSql);
+            countRs = countPs.executeQuery();
 
             int totalBookings = 0;
 
             if (countRs.next()) {
-
-                totalBookings =
-                        countRs.getInt(1);
+                totalBookings = countRs.getInt(1);
             }
 
-            // ROUND ROBIN LOGIC
-
-            int remainder =
-                    totalBookings % 3;
+            int remainder = totalBookings % 3;
 
             if (remainder == 0) {
-
                 assignedStaffID = 2;
             } else if (remainder == 1) {
-
                 assignedStaffID = 3;
             } else {
-
                 assignedStaffID = 4;
             }
-            // INSERT BOOKING
+
+            // ========================================
+            // GET PACKAGE PRICE (🔥 FIX)
+            // ========================================
+
+            double totalPrice = 0;
+
+            String priceSql =
+                    "SELECT PackagePrice FROM photo_package WHERE PackageID=?";
+
+            pricePs = conn.prepareStatement(priceSql);
+            pricePs.setInt(1, Integer.parseInt(packageID));
+
+            priceRs = pricePs.executeQuery();
+
+            if (priceRs.next()) {
+                totalPrice = priceRs.getDouble("PackagePrice");
+            }
+
+            // ========================================
+            // INSERT BOOKING (🔥 FIXED)
+            // ========================================
 
             String sql =
-                    "INSERT INTO BOOKING " +
-                            "(" +
+                    "INSERT INTO BOOKING (" +
                             "CustomerID, " +
                             "StaffID, " +
                             "PackageID, " +
@@ -143,41 +114,34 @@ public class BookingServlet extends HttpServlet {
                             "EventTime, " +
                             "EventAddress, " +
                             "AdditionalDetails, " +
+                            "TotalPrice, " +        // ✅ ADDED
                             "BookingStatus" +
-                            ") " +
-                            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                            ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
             ps = conn.prepareStatement(sql);
 
             ps.setInt(1, customerID);
-
             ps.setInt(2, assignedStaffID);
-
-            ps.setInt(3,
-                    Integer.parseInt(packageID));
-
+            ps.setInt(3, Integer.parseInt(packageID));
             ps.setString(4, contactName);
-
             ps.setString(5, contactPhone);
-
             ps.setString(6, contactEmail);
 
-            ps.setString(7, eventDate);
-
-            ps.setString(8, eventTime);
+            // ✅ FIXED DATE & TIME
+            ps.setDate(7, java.sql.Date.valueOf(eventDate));
+            ps.setTime(8, java.sql.Time.valueOf(eventTime + ":00"));
 
             ps.setString(9, eventAddress);
-
             ps.setString(10, additionalDetails);
 
-            ps.setString(11, "PENDING");
+            // ✅ THIS FIXES RM 0.0
+            ps.setDouble(11, totalPrice);
 
-            // EXECUTE INSERT
+            ps.setString(12, "PENDING");
 
             ps.executeUpdate();
 
             // REDIRECT SUCCESS
-
             response.sendRedirect(
                     "customer-dashboard.jsp?booking=success#booking"
             );
@@ -187,71 +151,18 @@ public class BookingServlet extends HttpServlet {
             e.printStackTrace();
 
             response.setContentType("text/html");
-
-            response.getWriter().println(
-                    "<h2 style='color:red;'>BOOKING ERROR</h2>"
-            );
-
-            response.getWriter().println(
-                    "<p>" + e.getMessage() + "</p>"
-            );
+            response.getWriter().println("<h2 style='color:red;'>BOOKING ERROR</h2>");
+            response.getWriter().println("<p>" + e.getMessage() + "</p>");
 
         } finally {
-// CLOSE COUNT RESULTSET
 
-            try {
+            try { if (priceRs != null) priceRs.close(); } catch (Exception e) {}
+            try { if (pricePs != null) pricePs.close(); } catch (Exception e) {}
+            try { if (countRs != null) countRs.close(); } catch (Exception e) {}
+            try { if (countPs != null) countPs.close(); } catch (Exception e) {}
+            try { if (ps != null) ps.close(); } catch (Exception e) {}
+            try { if (conn != null) conn.close(); } catch (Exception e) {}
 
-                if (countRs != null) {
-
-                    countRs.close();
-                }
-
-            } catch (Exception e) {
-
-                e.printStackTrace();
-            }
-
-// CLOSE COUNT PREPAREDSTATEMENT
-
-            try {
-
-                if (countPs != null) {
-
-                    countPs.close();
-                }
-
-            } catch (Exception e) {
-
-                e.printStackTrace();
-            }
-
-            // CLOSE PREPAREDSTATEMENT
-
-            try {
-
-                if (ps != null) {
-
-                    ps.close();
-                }
-
-            } catch (Exception e) {
-
-                e.printStackTrace();
-            }
-
-            // CLOSE CONNECTION
-
-            try {
-
-                if (conn != null) {
-
-                    conn.close();
-                }
-
-            } catch (Exception e) {
-
-                e.printStackTrace();
-            }
         }
     }
 }
