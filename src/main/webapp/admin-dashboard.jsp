@@ -32,7 +32,7 @@ if (fullName == null || !role.equals("ADMIN")) {
         <ul class="sidebar-menu">
             <li><a href="#dashboard"><i data-feather="home"></i> Dashboard</a></li>
             <li><a href="#bookings"><i data-feather="calendar"></i> Bookings</a></li>
-            <li><a href="#customers"><i data-feather="users"></i> Customers</a></li>
+            <li><a href="customer-management.jsp"><i data-feather="users"></i> Customers</a></li>
             <li><a href="#staff"><i data-feather="camera"></i> Staff</a></li>
             <li><a href="#payments"><i data-feather="credit-card"></i> Payments</a></li>
             <li><a href="packages.jsp"><i data-feather="image"></i> Packages</a></li>
@@ -65,21 +65,6 @@ if (fullName == null || !role.equals("ADMIN")) {
                 <tbody>
                     <tr><td>B001</td><td>Shafiq</td><td>Wedding</td><td>PENDING</td><td>LLS001</td></tr>
                     <tr><td>B002</td><td>Adam</td><td>Studio</td><td>CONFIRMED</td><td>LLS002</td></tr>
-                </tbody>
-            </table>
-        </section>
-
-        <section class="admin-section" id="customers">
-            <div class="section-header"><h2>Customer Management</h2></div>
-            <table class="admin-table">
-                <thead>
-                    <tr>
-                        <th>User ID</th><th>Name</th><th>Email</th><th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr><td>LLC001</td><td>Adam Lee</td><td>adam@gmail.com</td><td>ACTIVE</td></tr>
-                    <tr><td>LLC002</td><td>Siti Aisyah</td><td>siti@gmail.com</td><td>ACTIVE</td></tr>
                 </tbody>
             </table>
         </section>

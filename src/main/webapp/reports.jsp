@@ -231,36 +231,12 @@
 
             <li>
 
-                <a href="manage-users.jsp">
-
-                    <i data-feather="users"></i>
-
-                    Manage Users
-
-                </a>
-
-            </li>
-
-            <li>
-
                 <a href="reports.jsp"
                    class="active">
 
                     <i data-feather="bar-chart-2"></i>
 
                     Reports
-
-                </a>
-
-            </li>
-
-            <li>
-
-                <a href="LogoutServlet">
-
-                    <i data-feather="log-out"></i>
-
-                    Logout
 
                 </a>
 

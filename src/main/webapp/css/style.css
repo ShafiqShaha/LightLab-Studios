@@ -990,33 +990,36 @@ footer .credit {
 
 /* ACTION BUTTONS */
 
-.action-buttons {
-    display: flex;
-    gap: 0.5rem;
+.action-buttons{
+    display:flex;
+    align-items:center;
+    gap:0.5rem;
 }
 
 .edit-btn,
-.delete-btn {
-    padding: 0.5rem 1rem;
-    border-radius: 0.4rem;
-    cursor: pointer;
-    font-weight: 600;
-    transition: 0.3s;
+.delete-btn{
+    padding:0.5rem 1rem;
+    border-radius:0.4rem;
+    cursor:pointer;
+    font-weight:600;
+    transition:0.3s;
+    min-width:90px;
+    text-align:center;
 }
 
-.edit-btn {
-    background-color: var(--primary);
-    color: white;
+.edit-btn{
+    background-color:var(--primary);
+    color:white;
 }
 
-.delete-btn {
-    background-color: #c0392b;
-    color: white;
+.delete-btn{
+    background-color:#c0392b;
+    color:white;
 }
 
 .edit-btn:hover,
-.delete-btn:hover {
-    opacity: 0.85;
+.delete-btn:hover{
+    opacity:0.85;
 }
 
 /* STATUS */

@@ -93,18 +93,6 @@
 
             </li>
 
-            <li>
-
-                <a href="LogoutServlet">
-
-                    <i data-feather="log-out"></i>
-
-                    Logout
-
-                </a>
-
-            </li>
-
         </ul>
 
     </aside>
