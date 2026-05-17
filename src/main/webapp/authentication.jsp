@@ -200,6 +200,16 @@
                        required>
 
             </div>
+           <!-- PhoneNum -->
+
+            <div class="input-group">
+
+                <input type="text"
+                       name="phoneNumber"
+                       placeholder="Phone Number"
+                       required>
+
+            </div>
 
             <!-- EMAIL -->
 

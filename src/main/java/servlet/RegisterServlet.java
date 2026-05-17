@@ -32,6 +32,12 @@ public class RegisterServlet extends HttpServlet {
         String username =
                 request.getParameter("username");
 
+        String phoneNumber =
+                request.getParameter("phoneNumber");
+        System.out.println(
+                "PHONE DEBUG: " + phoneNumber
+        );
+
         String email =
                 request.getParameter("email");
 
@@ -94,8 +100,8 @@ public class RegisterServlet extends HttpServlet {
 
             String insertSql =
                     "INSERT INTO USERS " +
-                            "(FirstName, LastName, Username, Email, Password, Role) " +
-                            "VALUES (?, ?, ?, ?, ?, ?)";
+                            "(FirstName, LastName, Username, PhoneNumber,Email, Password, Role) " +
+                            "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
             insertPs =
                     conn.prepareStatement(insertSql);
@@ -106,11 +112,13 @@ public class RegisterServlet extends HttpServlet {
 
             insertPs.setString(3, username);
 
-            insertPs.setString(4, email);
+            insertPs.setString(4, phoneNumber);
 
-            insertPs.setString(5, password);
+            insertPs.setString(5, email);
 
-            insertPs.setString(6, "CUSTOMER");
+            insertPs.setString(6, password);
+
+            insertPs.setString(7, "CUSTOMER");
 
             insertPs.executeUpdate();
 
@@ -121,6 +129,16 @@ public class RegisterServlet extends HttpServlet {
             );
 
         } catch (Exception e) {
+
+            response.setContentType("text/html");
+
+            response.getWriter().println(
+                    "<h1>Error Occurred</h1>"
+            );
+
+            response.getWriter().println(
+                    "<pre>" + e.getMessage() + "</pre>"
+            );
 
             e.printStackTrace();
 
