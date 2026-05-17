@@ -1,4 +1,5 @@
-<%@ page contentType="text/html;charset=UTF-8" %>
+<%@ page contentType="text/html;charset=UTF-8"
+         import="java.sql.*,util.DBConnection" %>
 
 <%
     Integer userID =
@@ -83,6 +84,13 @@
 
     <div class="navbar-extra">
 
+        <span class="welcome-user">
+
+            <%= firstName.substring(0,1).toUpperCase()
+                + firstName.substring(1).toLowerCase() %>
+
+        </span>
+
         <a href="LogoutServlet"
            class="nav-btn">
 
@@ -108,7 +116,8 @@
 
             <span>
 
-                <%= firstName %>
+                <%= firstName.substring(0,1).toUpperCase()
+                    + firstName.substring(1).toLowerCase() %>
 
             </span>
 
@@ -303,6 +312,116 @@
 </section>
 
 <!-- ========================================
+     PACKAGE SHOWCASE
+======================================== -->
+
+<section class="portfolio"
+         id="packages">
+
+    <h2>
+
+        Our <span>Packages</span>
+
+    </h2>
+
+    <p class="portfolio-subtitle">
+
+        Choose the perfect photography package
+        for your special moments.
+
+    </p>
+
+    <div class="package-grid">
+
+        <%
+
+        Connection packageConn = null;
+        PreparedStatement packagePs = null;
+        ResultSet packageRs = null;
+
+        try{
+
+            packageConn =
+            DBConnection.getConnection();
+
+            packagePs =
+            packageConn.prepareStatement(
+
+            "SELECT * FROM photo_package " +
+            "WHERE PackageStatus='AVAILABLE'"
+
+            );
+
+            packageRs = packagePs.executeQuery();
+
+            while(packageRs.next()){
+
+        %>
+
+        <div class="package-card">
+
+            <h3>
+
+                <%= packageRs.getString("PackageName") %>
+
+            </h3>
+
+            <p class="package-price">
+
+                RM<%= String.format(
+                "%.2f",
+                packageRs.getDouble("PackagePrice")
+                ) %>
+
+            </p>
+
+            <p class="package-coverage">
+
+                Coverage:
+                <%= packageRs.getString("CoverageTime") %>
+
+            </p>
+
+            <p class="package-description">
+
+                <%= packageRs.getString(
+                "PackageDescription") %>
+
+            </p>
+
+        </div>
+
+               <%
+
+                    }
+
+                }catch(Exception e){
+
+                    e.printStackTrace();
+
+                }finally{
+
+                    try{
+
+                        if(packageRs != null)
+                            packageRs.close();
+
+                        if(packagePs != null)
+                            packagePs.close();
+
+                        if(packageConn != null)
+                            packageConn.close();
+
+                    }catch(Exception ex){}
+                }
+
+                %>
+
+            </div>
+
+        </section>
+
+<!-- ========================================
      BOOKING SECTION
 ======================================== -->
 
@@ -350,6 +469,32 @@
             }
         %>
 
+        <%
+            String bookingError =
+                    request.getParameter("error");
+
+            if("invalidname".equals(bookingError)){
+        %>
+
+        <div style="
+            background-color:#e74c3c;
+            color:white;
+            padding:1rem;
+            border-radius:0.5rem;
+            margin-bottom:1.5rem;
+            font-weight:600;
+            width:100%;
+            text-align:center;
+        ">
+
+            Contact Name must contain letters only.
+
+        </div>
+
+        <%
+            }
+        %>
+
         <form action="BookingServlet"
               method="post"
               class="booking-form">
@@ -360,12 +505,14 @@
 
                 <label>
 
-                    Contact Name
+                   Contact Name <span class="required-star">*</span>
 
                 </label>
 
                 <input type="text"
                        name="contactName"
+                       pattern="[A-Za-z\s'-]+"
+                       title="Please enter letters only for Contact Name"
                        required>
 
             </div>
@@ -376,7 +523,7 @@
 
                 <label>
 
-                    Phone Number
+                    Phone Number <span class="required-star">*</span>
 
                 </label>
 
@@ -392,7 +539,7 @@
 
                 <label>
 
-                    Email Address
+                    Email Address <span class="required-star">*</span>
 
                 </label>
 
@@ -408,7 +555,7 @@
 
                 <label>
 
-                    Select Package
+                    Select Package <span class="required-star">*</span>
 
                 </label>
 
@@ -419,25 +566,67 @@
                         Choose Package
                     </option>
 
-                    <option value="1">
-                        Wedding Package
+                    <%
+
+                    Connection conn = null;
+                    PreparedStatement ps = null;
+                    ResultSet rs = null;
+
+                    try{
+
+                        conn =
+                        DBConnection.getConnection();
+
+                        ps =
+                        conn.prepareStatement(
+
+                        "SELECT * FROM photo_package " +
+                        "WHERE PackageStatus='AVAILABLE'"
+
+                        );
+
+                        rs = ps.executeQuery();
+
+                        while(rs.next()){
+
+                    %>
+
+                    <option value="<%= rs.getInt("PackageID") %>">
+
+                        <%= rs.getString("PackageName") %>
+                        |
+                        RM<%= String.format(
+                        "%.2f",
+                        rs.getDouble("PackagePrice")) %>
+                        |
+                        <%= rs.getString("CoverageTime") %>
+
                     </option>
 
-                    <option value="2">
-                        Event Coverage
-                    </option>
+                    <%
+                        }
 
-                    <option value="3">
-                        Engagement Package
-                    </option>
+                    }catch(Exception e){
 
-                    <option value="4">
-                        Studio Photography
-                    </option>
+                        e.printStackTrace();
 
-                    <option value="5">
-                        Portrait Session
-                    </option>
+                    }finally{
+
+                        try{
+
+                            if(rs != null)
+                                rs.close();
+
+                            if(ps != null)
+                                ps.close();
+
+                            if(conn != null)
+                                conn.close();
+
+                        }catch(Exception ex){}
+                    }
+
+                    %>
 
                 </select>
 
@@ -449,7 +638,7 @@
 
                 <label>
 
-                    Event Date
+                    Event Date <span class="required-star">*</span>
 
                 </label>
 
@@ -465,7 +654,7 @@
 
                 <label>
 
-                    Event Time
+                    Event Time <span class="required-star">*</span>
 
                 </label>
 
@@ -481,12 +670,12 @@
 
                 <label>
 
-                    Event Address
+                    Event / Venue Address
+                        (Optional for Studio Sessions)
 
                 </label>
 
-                <textarea name="eventAddress"
-                          required></textarea>
+                <textarea name="eventAddress"></textarea>
 
             </div>
 

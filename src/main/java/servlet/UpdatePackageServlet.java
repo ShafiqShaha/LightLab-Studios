@@ -1,10 +1,15 @@
 package servlet;
 
+import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
-import javax.servlet.*;
-import javax.servlet.http.*;
-import javax.servlet.annotation.WebServlet;
+
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
 import util.DBConnection;
 
 @WebServlet("/UpdatePackageServlet")
@@ -35,7 +40,9 @@ public class UpdatePackageServlet extends HttpServlet {
 
             ps.executeUpdate();
 
-            res.sendRedirect("packages.jsp");
+            res.sendRedirect(
+                    "packages.jsp?success=updated"
+            );
 
         } catch (Exception e) {
             e.printStackTrace();

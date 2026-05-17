@@ -58,39 +58,74 @@
 
         <div class="sidebar-logo">
 
-            <h2>
-
-                LightLab Admin
-
-            </h2>
+            <h2>LightLab</h2>
 
         </div>
 
         <ul class="sidebar-menu">
 
             <li>
-
                 <a href="admin-dashboard.jsp">
-
                     <i data-feather="home"></i>
-
                     Dashboard
-
                 </a>
-
             </li>
 
             <li>
+                <a href="admin-dashboard.jsp#bookings">
+                    <i data-feather="calendar"></i>
+                    Bookings
+                </a>
+            </li>
 
+            <li>
+                <a href="customer-management.jsp">
+                    <i data-feather="users"></i>
+                    Customers
+                </a>
+            </li>
+
+            <li>
+                <a href="admin-dashboard.jsp#staff">
+                    <i data-feather="camera"></i>
+                    Staff
+                </a>
+            </li>
+
+            <li>
+                <a href="admin-dashboard.jsp#payments">
+                    <i data-feather="credit-card"></i>
+                    Payments
+                </a>
+            </li>
+
+            <li>
+                <a href="packages.jsp">
+                    <i data-feather="image"></i>
+                    Packages
+                </a>
+            </li>
+
+            <li>
                 <a href="manage-users.jsp"
                    class="active">
-
                     <i data-feather="users"></i>
-
                     Manage Users
-
                 </a>
+            </li>
 
+            <li>
+                <a href="reports.jsp">
+                    <i data-feather="bar-chart-2"></i>
+                    Reports
+                </a>
+            </li>
+
+            <li>
+                <a href="LogoutServlet">
+                    <i data-feather="log-out"></i>
+                    Logout
+                </a>
             </li>
 
         </ul>
@@ -363,12 +398,11 @@
                         %>
 
                         <span style="
-                            background-color:#e74c3c;
-                            color:white;
-                            padding:0.4rem 0.8rem;
-                            border-radius:0.5rem;
-                            font-size:0.85rem;
+                            color:#e74c3c;
                             font-weight:600;
+                            display:inline-block;
+                            width:100%;
+                            text-align:center;
                         ">
 
                             DISABLED
@@ -432,7 +466,7 @@
                         %>
 
                         <a href="EnableUserServlet?id=<%= userID %>"
-                           class="edit-btn"
+                           class="enable-btn"
                            onclick="return confirm(
                            'Enable this user account?')">
 

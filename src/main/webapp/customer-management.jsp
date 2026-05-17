@@ -37,17 +37,66 @@ if(fullName == null || role == null || !"ADMIN".equals(role)){
         <ul class="sidebar-menu">
 
             <li>
-                <a href="admin-dashboard.jsp">
+                <a href="admin-dashboard.jsp#dashboard">
                     <i data-feather="home"></i>
                     Dashboard
                 </a>
             </li>
 
             <li>
-                <a class="active"
-                   href="customer-management.jsp">
+                <a href="admin-dashboard.jsp#bookings">
+                    <i data-feather="calendar"></i>
+                    Bookings
+                </a>
+            </li>
+
+            <li>
+                <a href="customer-management.jsp"
+                   class="active">
                     <i data-feather="users"></i>
                     Customers
+                </a>
+            </li>
+
+            <li>
+                <a href="admin-dashboard.jsp#staff">
+                    <i data-feather="camera"></i>
+                    Staff
+                </a>
+            </li>
+
+            <li>
+                <a href="admin-dashboard.jsp#payments">
+                    <i data-feather="credit-card"></i>
+                    Payments
+                </a>
+            </li>
+
+            <li>
+                <a href="packages.jsp">
+                    <i data-feather="image"></i>
+                    Packages
+                </a>
+            </li>
+
+            <li>
+                <a href="manage-users.jsp">
+                    <i data-feather="users"></i>
+                    Manage Users
+                </a>
+            </li>
+
+            <li>
+                <a href="reports.jsp">
+                    <i data-feather="bar-chart-2"></i>
+                    Reports
+                </a>
+            </li>
+
+            <li>
+                <a href="LogoutServlet">
+                    <i data-feather="log-out"></i>
+                    Logout
                 </a>
             </li>
 
@@ -130,11 +179,26 @@ if(fullName == null || role == null || !"ADMIN".equals(role)){
                         </td>
 
                         <td>
-                            <span class="<%= "ACTIVE".equals(rs.getString("AccountStatus")) ? "status-active" : "" %>">
 
-                                <%=rs.getString("AccountStatus")%>
+                            <span class="<%=
+
+                            "ACTIVE".equals(
+                            rs.getString("AccountStatus"))
+
+                            ?
+
+                            "status-active"
+
+                            :
+
+                            "status-disabled"
+
+                            %>">
+
+                            <%=rs.getString("AccountStatus")%>
 
                             </span>
+
                         </td>
 
                         <td class="action-buttons">

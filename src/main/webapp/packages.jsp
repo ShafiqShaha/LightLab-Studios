@@ -50,9 +50,37 @@ href="css/style.css?v=20">
         <ul class="sidebar-menu">
 
             <li>
-                <a href="admin-dashboard.jsp">
+                <a href="admin-dashboard.jsp#dashboard">
                     <i data-feather="home"></i>
                     Dashboard
+                </a>
+            </li>
+
+            <li>
+                <a href="admin-dashboard.jsp#bookings">
+                    <i data-feather="calendar"></i>
+                    Bookings
+                </a>
+            </li>
+
+            <li>
+                <a href="customer-management.jsp">
+                    <i data-feather="users"></i>
+                    Customers
+                </a>
+            </li>
+
+            <li>
+                <a href="admin-dashboard.jsp#staff">
+                    <i data-feather="camera"></i>
+                    Staff
+                </a>
+            </li>
+
+            <li>
+                <a href="admin-dashboard.jsp#payments">
+                    <i data-feather="credit-card"></i>
+                    Payments
                 </a>
             </li>
 
@@ -66,6 +94,27 @@ href="css/style.css?v=20">
                 </a>
             </li>
 
+            <li>
+                <a href="manage-users.jsp">
+                    <i data-feather="users"></i>
+                    Manage Users
+                </a>
+            </li>
+
+            <li>
+                <a href="reports.jsp">
+                    <i data-feather="bar-chart-2"></i>
+                    Reports
+                </a>
+            </li>
+
+            <li>
+                <a href="LogoutServlet">
+                    <i data-feather="log-out"></i>
+                    Logout
+                </a>
+            </li>
+
         </ul>
 
     </aside>
@@ -73,6 +122,33 @@ href="css/style.css?v=20">
     <!-- MAIN -->
 
     <main class="admin-main">
+
+        <%
+
+        String success =
+        request.getParameter("success");
+
+        if("updated".equals(success)){
+
+        %>
+
+        <div style="
+            background-color:#2ecc71;
+            color:white;
+            padding:1rem;
+            border-radius:0.5rem;
+            margin-bottom:1.5rem;
+            font-weight:600;
+            text-align:center;
+        ">
+
+            Package updated successfully!
+
+        </div>
+
+        <%
+        }
+        %>
 
         <div class="admin-topbar">
 
@@ -192,10 +268,8 @@ href="css/style.css?v=20">
 
                     <span class="<%=
 
-                    "ACTIVE".equals(
-                    rs.getString(
-                    "PackageStatus"
-                    ))
+                    "AVAILABLE".equals(
+                    rs.getString("PackageStatus"))
 
                     ?
 

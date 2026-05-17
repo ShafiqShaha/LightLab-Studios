@@ -102,18 +102,31 @@ if (!rs.next()) {
 
                 <!-- STATUS -->
                 <div class="input-box">
+
                     <label>Status</label>
+
                     <select name="status">
-                        <option value="ACTIVE"
-                            <%= rs.getString("PackageStatus").equals("ACTIVE") ? "selected" : "" %>>
-                            ACTIVE
+
+                        <option value="AVAILABLE"
+                            <%= rs.getString("PackageStatus").equals("AVAILABLE")
+                            ? "selected"
+                            : "" %>>
+
+                            AVAILABLE
+
                         </option>
 
-                        <option value="INACTIVE"
-                            <%= rs.getString("PackageStatus").equals("INACTIVE") ? "selected" : "" %>>
-                            INACTIVE
+                        <option value="UNAVAILABLE"
+                            <%= rs.getString("PackageStatus").equals("UNAVAILABLE")
+                            ? "selected"
+                            : "" %>>
+
+                            UNAVAILABLE
+
                         </option>
+
                     </select>
+
                 </div>
 
                 <!-- BUTTON -->
