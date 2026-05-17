@@ -34,9 +34,6 @@ public class RegisterServlet extends HttpServlet {
 
         String phoneNumber =
                 request.getParameter("phoneNumber");
-        System.out.println(
-                "PHONE DEBUG: " + phoneNumber
-        );
 
         String email =
                 request.getParameter("email");
