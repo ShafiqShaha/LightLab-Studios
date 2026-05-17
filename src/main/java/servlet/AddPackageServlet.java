@@ -4,19 +4,22 @@ import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 
-import javax.servlet.ServletException;
-import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import util.DBConnection;
 
 @WebServlet("/AddPackageServlet")
-
 public class AddPackageServlet extends HttpServlet {
 
-    protected void doPost(HttpServletRequest req, HttpServletResponse res) {
+    @Override
+    protected void doPost(HttpServletRequest req,
+                          HttpServletResponse res)
+            throws ServletException, IOException {
+
         try {
             String name = req.getParameter("name");
             double price = Double.parseDouble(req.getParameter("price"));
@@ -27,7 +30,9 @@ public class AddPackageServlet extends HttpServlet {
             Connection conn = DBConnection.getConnection();
 
             PreparedStatement ps = conn.prepareStatement(
-                    "INSERT INTO photo_package (PackageName, PackagePrice, CoverageTime, PackageDescription, PackageStatus) VALUES (?, ?, ?, ?, ?)"
+                    "INSERT INTO photo_package " +
+                            "(PackageName, PackagePrice, CoverageTime, PackageDescription, PackageStatus) " +
+                            "VALUES (?, ?, ?, ?, ?)"
             );
 
             ps.setString(1, name);
@@ -38,10 +43,14 @@ public class AddPackageServlet extends HttpServlet {
 
             ps.executeUpdate();
 
+            ps.close();
+            conn.close();
+
             res.sendRedirect("packages.jsp");
 
         } catch (Exception e) {
             e.printStackTrace();
+            throw new ServletException(e);
         }
     }
 }

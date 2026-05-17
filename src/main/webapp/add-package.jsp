@@ -79,8 +79,8 @@ if (role == null || !role.equals("ADMIN")) {
                 <div class="input-box">
                     <label>Status</label>
                     <select name="status">
-                        <option value="ACTIVE">ACTIVE</option>
-                        <option value="INACTIVE">INACTIVE</option>
+                        <option value="AVAILABLE">AVAILABLE</option>
+                        <option value="UNAVAILABLE">UNAVAILABLE</option>
                     </select>
                 </div>
 

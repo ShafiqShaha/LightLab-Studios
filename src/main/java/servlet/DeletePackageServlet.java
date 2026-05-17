@@ -1,17 +1,25 @@
 package servlet;
 
+import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
-import javax.servlet.*;
-import javax.servlet.http.*;
-import javax.servlet.annotation.WebServlet;
+
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
 import util.DBConnection;
 
 @WebServlet("/DeletePackageServlet")
-
 public class DeletePackageServlet extends HttpServlet {
 
-    protected void doGet(HttpServletRequest req, HttpServletResponse res) {
+    @Override
+    protected void doGet(HttpServletRequest req,
+                         HttpServletResponse res)
+            throws ServletException, IOException {
+
         try {
             int id = Integer.parseInt(req.getParameter("id"));
 
@@ -22,12 +30,19 @@ public class DeletePackageServlet extends HttpServlet {
             );
 
             ps.setInt(1, id);
-            ps.executeUpdate();
+
+            int rows = ps.executeUpdate();
+
+            ps.close();
+            conn.close();
+
+            System.out.println("Deleted rows: " + rows);
 
             res.sendRedirect("packages.jsp");
 
         } catch (Exception e) {
             e.printStackTrace();
+            throw new ServletException(e);
         }
     }
 }
