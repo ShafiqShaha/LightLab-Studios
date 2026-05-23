@@ -31,10 +31,10 @@ if (fullName == null || !role.equals("ADMIN")) {
 
         <ul class="sidebar-menu">
             <li><a href="#dashboard"><i data-feather="home"></i> Dashboard</a></li>
-            <li><a href="#bookings"><i data-feather="calendar"></i> Bookings</a></li>
+            <li><a href="admin-dashboard.jsp#bookings"><i data-feather="calendar"></i> Bookings</a></li>
             <li><a href="customer-management.jsp"><i data-feather="users"></i> Customers</a></li>
-            <li><a href="#staff"><i data-feather="camera"></i> Staff</a></li>
-            <li><a href="#payments"><i data-feather="credit-card"></i> Payments</a></li>
+            <li><a href="admin-dashboard.jsp#staff"><i data-feather="camera"></i> Staff</a></li>
+            <li><a href="admin-dashboard.jsp#payments"><i data-feather="credit-card"></i> Payments</a></li>
             <li><a href="packages.jsp"><i data-feather="image"></i> Packages</a></li>
             <li><a href="manage-users.jsp"><i data-feather="users"></i> Manage Users</a></li>
             <li><a href="reports.jsp"><i data-feather="bar-chart-2"></i> Reports</a></li>

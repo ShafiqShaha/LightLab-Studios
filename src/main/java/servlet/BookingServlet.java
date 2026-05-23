@@ -34,6 +34,16 @@ public class BookingServlet extends HttpServlet {
 
         // GET FORM DATA
         String contactName = request.getParameter("contactName");
+        // VALIDATE CONTACT NAME
+
+        if (!contactName.matches("[A-Za-z\\s'-]+")) {
+
+            response.sendRedirect(
+                    "customer-dashboard.jsp?error=invalidname#booking"
+            );
+
+            return;
+        }
         String contactPhone = request.getParameter("contactPhone");
         String contactEmail = request.getParameter("contactEmail");
         String packageID = request.getParameter("packageID");
