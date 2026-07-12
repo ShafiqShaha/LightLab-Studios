@@ -28,10 +28,16 @@ if (userID == null || role == null || !role.equals("CUSTOMER")) {
     <a href="#" class="navbar-logo">LightLab<span> Production</span></a>
 
     <div class="navbar-nav">
-        <a href="customer-dashboard.jsp">Dashboard</a>
+        <a href="customer-dashboard.jsp#portfolio">Portfolio</a>
+        <a href="customer-dashboard.jsp#packages">Packages</a>
+        <a href="customer-dashboard.jsp#booking">Booking</a>
+        <a href="customer-booking-history.jsp" class="active">Booking History</a>
     </div>
 
     <div class="navbar-extra">
+        <span class="welcome-user">
+            <%= firstName.substring(0,1).toUpperCase() + firstName.substring(1).toLowerCase() %>
+        </span>
         <a href="LogoutServlet" class="nav-btn">Logout</a>
     </div>
 </nav>
@@ -57,7 +63,6 @@ if (userID == null || role == null || !role.equals("CUSTOMER")) {
     <table class="admin-table">
         <thead>
             <tr>
-                <th>Booking ID</th>
                 <th>Package</th>
                 <th>Event Date</th>
                 <th>Assigned Staff</th>
@@ -69,7 +74,6 @@ if (userID == null || role == null || !role.equals("CUSTOMER")) {
 
         <tbody>
             <tr>
-                <td>B001</td>
                 <td>Wedding Package</td>
                 <td>15 June 2026</td>
                 <td>LLS001 (Aiman)</td>
@@ -79,7 +83,6 @@ if (userID == null || role == null || !role.equals("CUSTOMER")) {
             </tr>
 
             <tr>
-                <td>B002</td>
                 <td>Studio Session</td>
                 <td>22 June 2026</td>
                 <td>LLS002 (Faris)</td>
@@ -89,7 +92,6 @@ if (userID == null || role == null || !role.equals("CUSTOMER")) {
             </tr>
 
             <tr>
-                <td>B003</td>
                 <td>Engagement Package</td>
                 <td>05 July 2026</td>
                 <td>LLS003 (Syafiq)</td>

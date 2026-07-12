@@ -120,10 +120,16 @@ public class RegisterServlet extends HttpServlet {
             insertPs.executeUpdate();
 
             // REDIRECT TO CUSTOMER LOGIN
-
-            response.sendRedirect(
-                    "authentication.jsp?register=success"
-            );
+            String packageId = request.getParameter("packageId");
+            if (packageId != null && !packageId.trim().isEmpty()) {
+                response.sendRedirect(
+                        "authentication.jsp?register=success&packageId=" + packageId
+                );
+            } else {
+                response.sendRedirect(
+                        "authentication.jsp?register=success"
+                );
+            }
 
         } catch (Exception e) {
 

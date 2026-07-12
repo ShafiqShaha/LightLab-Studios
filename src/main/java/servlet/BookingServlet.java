@@ -65,29 +65,31 @@ public class BookingServlet extends HttpServlet {
             conn = DBConnection.getConnection();
 
             // ========================================
-            // ROUND ROBIN STAFF ASSIGNMENT
+            // DYNAMIC ROUND ROBIN STAFF ASSIGNMENT
             // ========================================
 
-            int assignedStaffID = 2;
+            int assignedStaffID = -1;
 
-            String countSql = "SELECT COUNT(*) FROM BOOKING";
-            countPs = conn.prepareStatement(countSql);
-            countRs = countPs.executeQuery();
-
-            int totalBookings = 0;
-
-            if (countRs.next()) {
-                totalBookings = countRs.getInt(1);
+            PreparedStatement staffPs = conn.prepareStatement("SELECT UserID FROM USERS WHERE Role='STAFF' ORDER BY UserID");
+            ResultSet staffRs = staffPs.executeQuery();
+            java.util.List<Integer> staffIds = new java.util.ArrayList<>();
+            while (staffRs.next()) {
+                staffIds.add(staffRs.getInt("UserID"));
             }
+            staffRs.close();
+            staffPs.close();
 
-            int remainder = totalBookings % 3;
+            if (!staffIds.isEmpty()) {
+                String countSql = "SELECT COUNT(*) FROM BOOKING";
+                countPs = conn.prepareStatement(countSql);
+                countRs = countPs.executeQuery();
 
-            if (remainder == 0) {
-                assignedStaffID = 2;
-            } else if (remainder == 1) {
-                assignedStaffID = 3;
-            } else {
-                assignedStaffID = 4;
+                int totalBookings = 0;
+                if (countRs.next()) {
+                    totalBookings = countRs.getInt(1);
+                }
+                int staffIndex = totalBookings % staffIds.size();
+                assignedStaffID = staffIds.get(staffIndex);
             }
 
             // ========================================
@@ -131,7 +133,11 @@ public class BookingServlet extends HttpServlet {
             ps = conn.prepareStatement(sql);
 
             ps.setInt(1, customerID);
-            ps.setInt(2, assignedStaffID);
+            if (assignedStaffID == -1) {
+                ps.setNull(2, java.sql.Types.INTEGER);
+            } else {
+                ps.setInt(2, assignedStaffID);
+            }
             ps.setInt(3, Integer.parseInt(packageID));
             ps.setString(4, contactName);
             ps.setString(5, contactPhone);
@@ -152,9 +158,15 @@ public class BookingServlet extends HttpServlet {
             ps.executeUpdate();
 
             // REDIRECT SUCCESS
-            response.sendRedirect(
-                    "customer-dashboard.jsp?booking=success#booking"
-            );
+            String isAjax = request.getParameter("ajax");
+            if ("true".equals(isAjax)) {
+                response.setContentType("text/plain");
+                response.getWriter().write("success");
+            } else {
+                response.sendRedirect(
+                        "customer-dashboard.jsp?booking=success#booking"
+                );
+            }
 
         } catch (Exception e) {
 

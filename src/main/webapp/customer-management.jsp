@@ -18,10 +18,20 @@ if(fullName == null || role == null || !"ADMIN".equals(role)){
 
 <title>Customer Management</title>
 
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/feather-icons"></script>
 <link rel="stylesheet" href="css/style.css?v=12">
 
+<style>
+    @media (max-width: 768px) {
+        .booking-modal-img {
+            display: none !important;
+        }
+    }
+    h2 span {
+        color: var(--primary);
+    }
+</style>
 </head>
 
 <body>
@@ -31,7 +41,7 @@ if(fullName == null || role == null || !"ADMIN".equals(role)){
     <aside class="sidebar">
 
         <div class="sidebar-logo">
-            <h2>LightLab</h2>
+            <h2>LightLab<span> Production</span></h2>
         </div>
 
         <ul class="sidebar-menu">
@@ -51,14 +61,6 @@ if(fullName == null || role == null || !"ADMIN".equals(role)){
             </li>
 
             <li>
-                <a href="customer-management.jsp"
-                   class="active">
-                    <i data-feather="users"></i>
-                    Customers
-                </a>
-            </li>
-
-            <li>
                 <a href="admin-dashboard.jsp#staff">
                     <i data-feather="camera"></i>
                     Staff
@@ -69,6 +71,14 @@ if(fullName == null || role == null || !"ADMIN".equals(role)){
                 <a href="admin-dashboard.jsp#payments">
                     <i data-feather="credit-card"></i>
                     Payments
+                </a>
+            </li>
+
+            <li>
+                <a href="customer-management.jsp"
+                   class="active">
+                    <i data-feather="users"></i>
+                    Customers
                 </a>
             </li>
 
@@ -108,6 +118,24 @@ if(fullName == null || role == null || !"ADMIN".equals(role)){
     <main class="admin-main">
 
         <div class="admin-topbar">
+        <%
+            String success = request.getParameter("success");
+            if("updated".equals(success)){
+        %>
+        <div class="alert-box alert-success">
+            Customer updated successfully!
+        </div>
+        <%
+            }
+            String error = request.getParameter("error");
+            if(error != null){
+        %>
+        <div class="alert-box alert-error">
+            Error: <%= error %>
+        </div>
+        <%
+            }
+        %>
             <h1>Customer <span>Management</span></h1>
             <p>Welcome, <%=fullName%></p>
         </div>
@@ -124,15 +152,16 @@ if(fullName == null || role == null || !"ADMIN".equals(role)){
 
             </div>
 
-            <table class="admin-table">
+            <div style="max-height: 480px; overflow-y: auto; border: 1px solid #2a2a2a; border-radius: 8px;">
+                <table id="customerTable" class="admin-table" style="margin: 0; border: none; border-radius: 0;">
 
                 <thead>
                     <tr>
-                        <th>Username</th>
-                        <th>Name</th>
-                        <th>Email</th>
-                        <th>Phone</th>
-                        <th>Status</th>
+                        <th onclick="sortTable('customerTable', 0, false)" style="cursor: pointer; user-select: none;">Username <i data-feather="chevrons-up-down" style="width: 12px; height: 12px; margin-left: 4px; vertical-align: middle;"></i></th>
+                        <th onclick="sortTable('customerTable', 1, false)" style="cursor: pointer; user-select: none;">Name <i data-feather="chevrons-up-down" style="width: 12px; height: 12px; margin-left: 4px; vertical-align: middle;"></i></th>
+                        <th onclick="sortTable('customerTable', 2, false)" style="cursor: pointer; user-select: none;">Email <i data-feather="chevrons-up-down" style="width: 12px; height: 12px; margin-left: 4px; vertical-align: middle;"></i></th>
+                        <th onclick="sortTable('customerTable', 3, false)" style="cursor: pointer; user-select: none;">Phone <i data-feather="chevrons-up-down" style="width: 12px; height: 12px; margin-left: 4px; vertical-align: middle;"></i></th>
+                        <th onclick="sortTable('customerTable', 4, false)" style="cursor: pointer; user-select: none;">Status <i data-feather="chevrons-up-down" style="width: 12px; height: 12px; margin-left: 4px; vertical-align: middle;"></i></th>
                         <th>Action</th>
                     </tr>
                 </thead>
@@ -202,23 +231,8 @@ if(fullName == null || role == null || !"ADMIN".equals(role)){
                         </td>
 
                         <td class="action-buttons">
-
-                            <button class="edit-btn"
-                            onclick="location.href='edit-customer.jsp?id=<%=rs.getInt("UserID")%>'">
-
-                            Edit
-
-                            </button>
-
-                            <a href="DeleteCustomerServlet?id=<%=rs.getInt("UserID")%>"
-                            class="delete-btn"
-                            onclick="return confirm(
-                            'Delete this customer?')">
-
-                            Delete
-
-                            </a>
-
+                            <button class="edit-btn" onclick="openEditModal('<%=rs.getInt("UserID")%>', '<%=rs.getString("FirstName") != null ? rs.getString("FirstName").replace("'", "\\'") : ""%>', '<%=rs.getString("LastName") != null ? rs.getString("LastName").replace("'", "\\'") : ""%>', '<%=rs.getString("Email") != null ? rs.getString("Email").replace("'", "\\'") : ""%>', '<%=rs.getString("PhoneNumber") != null ? rs.getString("PhoneNumber").replace("'", "\\'") : ""%>', '<%=rs.getString("AccountStatus") != null ? rs.getString("AccountStatus").replace("'", "\\'") : ""%>')">Edit</button>
+                            <button class="delete-btn" onclick="deleteCustomer('<%=rs.getInt("UserID")%>')">Delete</button>
                         </td>
 
                     </tr>
@@ -256,15 +270,480 @@ if(fullName == null || role == null || !"ADMIN".equals(role)){
                 </tbody>
 
             </table>
-
+            </div>
         </section>
+
+        <!-- ========================================
+             EDIT CUSTOMER MODAL
+        ======================================== -->
+        <!-- ========================================
+             EDIT CUSTOMER MODAL
+        ======================================== -->
+        <div id="editModal" style="
+             display:none;
+             position:fixed;
+             inset:0;
+             background:rgba(0,0,0,0.85);
+             z-index:9999;
+             justify-content:center;
+             align-items:center;
+             backdrop-filter:blur(10px);
+        ">
+            <div style="
+                 background:rgba(18,18,18,0.98);
+                 border:1px solid rgba(180,126,73,0.3);
+                 border-radius:24px;
+                 display:flex;
+                 width:1050px;
+                 max-width:92%;
+                 height:650px;
+                 max-height:90vh;
+                 box-shadow: 0 0 50px rgba(0,0,0,0.8), 0 0 20px rgba(180,126,73,0.15);
+                 position:relative;
+                 overflow:hidden;
+            ">
+                <!-- Close Button -->
+                <button onclick="closeEditModal()" style="
+                        position:absolute;
+                        top:20px;
+                        right:20px;
+                        background:rgba(0,0,0,0.5);
+                        border:1px solid rgba(255,255,255,0.1);
+                        color:white;
+                        width:40px;
+                        height:40px;
+                        border-radius:50%;
+                        display:flex;
+                        justify-content:center;
+                        align-items:center;
+                        cursor:pointer;
+                        z-index:10;
+                        transition:0.3s;
+                ">
+                    <i data-feather="x" style="width:20px; height:20px;"></i>
+                </button>
+
+                <!-- Left Side: Image -->
+                <div style="
+                     flex:1;
+                     background-image:url('img/popup-windows.jpg');
+                     background-size:cover;
+                     background-position:center;
+                     position:relative;
+                " class="booking-modal-img">
+                    <div style="
+                         position:absolute;
+                         inset:0;
+                         background:linear-gradient(to right, transparent, rgba(18,18,18,0.98));
+                    "></div>
+                    <div style="
+                         position:absolute;
+                         bottom:40px;
+                         left:40px;
+                         right:40px;
+                         z-index:2;
+                         text-align:left;
+                    ">
+                        <h3 style="font-family:'Playfair Display', serif; font-size:2.2rem; color:white; font-style:italic; line-height:1.2; margin-bottom:10px;">
+                            Refine user <br><span>Access</span>
+                        </h3>
+                        <p style="color:#bbb; font-size:0.9rem; line-height:1.6; max-width:280px; font-weight:300;">
+                            Configure authorization credentials and system access permissions.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right Side: Form -->
+                <div style="
+                     flex:1.2;
+                     padding:50px 60px;
+                     overflow-y:auto;
+                     display:flex;
+                     flex-direction:column;
+                     justify-content:center;
+                ">
+                    <h2 style="font-family:'Playfair Display', serif; font-size:2.2rem; color:white; margin-bottom:5px; text-align:left;">
+                        Edit <span>Customer</span>
+                    </h2>
+                    <p style="color:#888; font-size:0.9rem; margin-bottom:25px; text-align:left;">
+                        Update the customer profile and authentication status.
+                    </p>
+
+                    <form action="UpdateCustomerServlet" method="post" style="display:grid; grid-template-columns:1fr; gap:1rem; text-align:left;">
+                        <input type="hidden" name="id" id="editCustomerID">
+
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                            <div class="input-box" style="margin:0;">
+                                <label style="display:block; color:#aaa; font-size:0.85rem; margin-bottom:6px; font-weight:500;">First Name</label>
+                                <input type="text" name="firstName" id="editFirstName" required style="width:100%; padding:11px 15px; border-radius:8px; border:1px solid rgba(255,255,255,0.1); background:rgba(0,0,0,0.3); color:white; outline:none; transition:0.3s;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
+                            </div>
+                            <div class="input-box" style="margin:0;">
+                                <label style="display:block; color:#aaa; font-size:0.85rem; margin-bottom:6px; font-weight:500;">Last Name</label>
+                                <input type="text" name="lastName" id="editLastName" required style="width:100%; padding:11px 15px; border-radius:8px; border:1px solid rgba(255,255,255,0.1); background:rgba(0,0,0,0.3); color:white; outline:none; transition:0.3s;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
+                            </div>
+                        </div>
+
+                        <div class="input-box" style="margin:0;">
+                            <label style="display:block; color:#aaa; font-size:0.85rem; margin-bottom:6px; font-weight:500;">Email Address</label>
+                            <input type="email" name="email" id="editEmail" required style="width:100%; padding:11px 15px; border-radius:8px; border:1px solid rgba(255,255,255,0.1); background:rgba(0,0,0,0.3); color:white; outline:none; transition:0.3s;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
+                        </div>
+
+                        <div class="input-box" style="margin:0;">
+                            <label style="display:block; color:#aaa; font-size:0.85rem; margin-bottom:6px; font-weight:500;">Phone Number</label>
+                            <input type="text" name="phone" id="editPhone" required style="width:100%; padding:11px 15px; border-radius:8px; border:1px solid rgba(255,255,255,0.1); background:rgba(0,0,0,0.3); color:white; outline:none; transition:0.3s;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
+                        </div>
+
+                        <div class="input-box" style="margin:0;">
+                            <label style="display:block; color:#aaa; font-size:0.85rem; margin-bottom:6px; font-weight:500;">Reset Password <span style="color:#666; font-size:0.75rem;">(leave blank to keep current)</span></label>
+                            <input type="password" name="password" id="editPassword" placeholder="Enter new password" style="width:100%; padding:11px 15px; border-radius:8px; border:1px solid rgba(255,255,255,0.1); background:rgba(0,0,0,0.3); color:white; outline:none; transition:0.3s;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
+                        </div>
+
+                        <div class="input-box" style="margin:0;">
+                            <label style="display:block; color:#aaa; font-size:0.85rem; margin-bottom:6px; font-weight:500;">Status</label>
+                            <select name="status" id="editStatus" style="width:100%; padding:11px 15px; border-radius:8px; border:1px solid rgba(255,255,255,0.1); background:rgba(0,0,0,0.9); color:white; outline:none; transition:0.3s;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
+                                <option value="ACTIVE">ACTIVE</option>
+                                <option value="DISABLED">DISABLED</option>
+                            </select>
+                        </div>
+
+                        <div style="display:flex; gap:1rem; margin-top:10px;">
+                            <button type="submit" class="edit-btn" style="flex:1.2; border-radius:50px; padding:14px; border:none; background:linear-gradient(135deg, #c69b63, #8d6238); color:white; font-weight:600; font-size:0.95rem; cursor:pointer;">
+                                Update Customer
+                            </button>
+                            <button type="button" onclick="closeEditModal()" style="flex:0.8; border-radius:50px; padding:14px; border:1px solid #444; background:#2a2a2a; color:white; font-weight:600; font-size:0.95rem; cursor:pointer;">
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
 
     </main>
 
 </div>
 
+<!-- ========================================
+     CINEMATIC CONFIRM MODAL
+======================================== -->
+<div id="cinematicConfirmModal" style="
+     display:none;
+     position:fixed;
+     inset:0;
+     background:rgba(0,0,0,0.85);
+     z-index:99999;
+     justify-content:center;
+     align-items:center;
+     backdrop-filter:blur(10px);
+">
+    <div class="payment-popup" style="
+         background:rgba(18,18,18,.95);
+         border:1px solid rgba(180,126,73,.35);
+         padding:50px;
+         border-radius:24px;
+         text-align:center;
+         width:520px;
+         max-width:90%;
+         box-shadow: 0 0 50px rgba(0,0,0,.65), 0 0 20px rgba(180,126,73,.18);
+    ">
+        <div id="confirmModalCircle" style="
+             width:105px;
+             height:105px;
+             margin:auto;
+             border-radius:50%;
+             display:flex;
+             justify-content:center;
+             align-items:center;
+             background:linear-gradient(135deg, #e74c3c, #c0392b);
+             box-shadow: 0 0 35px rgba(231, 76, 60, 0.45);
+        ">
+             <i id="confirmModalIcon" data-feather="help-circle" style="width:55px; height:55px; color:white; stroke-width:3;"></i>
+        </div>
+
+        <h1 id="confirmModalTitle" style="margin-top:30px; font-size:2.2rem; color:white; letter-spacing:2px; text-transform:uppercase;">
+            Confirm <span>Action</span>
+        </h1>
+
+        <p id="confirmModalMessage" style="color:#d3d3d3; line-height:1.9; margin-top:18px; font-size:1.05rem;">
+            Are you sure you want to proceed?
+        </p>
+
+        <div class="popup-line" style="width:70%; height:1px; margin:35px auto; background: linear-gradient(to right, transparent, rgba(180,126,73,.7), transparent);"></div>
+
+        <div style="display:flex; gap:1rem; justify-content:center;">
+            <button id="confirmYesBtn" class="btn-success" style="padding:14px 35px; border-radius:50px; cursor:pointer; font-weight:600; font-size: 1rem; border: none; background: linear-gradient(135deg, #c69b63, #8d6238); color: white;">
+                Confirm
+            </button>
+            <button onclick="closeConfirmModal()" class="btn-success" style="padding:14px 35px; border-radius:50px; cursor:pointer; font-weight:600; font-size: 1rem; border: 1px solid #444; background: #2a2a2a; color: white;">
+                Cancel
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================
+     CINEMATIC ACTION SUCCESS MODAL
+======================================== -->
+<div id="cinematicSuccessModal" style="
+     display:none;
+     position:fixed;
+     inset:0;
+     background:rgba(0,0,0,0.85);
+     z-index:99999;
+     justify-content:center;
+     align-items:center;
+     backdrop-filter:blur(10px);
+">
+    <div class="payment-popup" style="
+         background:rgba(18,18,18,.95);
+         border:1px solid rgba(180,126,73,.35);
+         padding:50px;
+         border-radius:24px;
+         text-align:center;
+         width:520px;
+         max-width:90%;
+         box-shadow: 0 0 50px rgba(0,0,0,.65), 0 0 20px rgba(180,126,73,.18);
+    ">
+        <div id="successModalCircle" class="success-circle" style="
+             width:105px;
+             height:105px;
+             margin:auto;
+             border-radius:50%;
+             display:flex;
+             justify-content:center;
+             align-items:center;
+             background:linear-gradient(135deg, #c69b63, #8d6238);
+             box-shadow: 0 0 35px rgba(180, 126, 73, 0.45);
+        ">
+             <i id="successModalIcon" data-feather="check" style="width:55px; height:55px; color:white; stroke-width:3;"></i>
+        </div>
+
+        <h1 id="successModalTitle" style="margin-top:30px; font-size:2.2rem; color:white; letter-spacing:2px; text-transform:uppercase;">
+            Deleted <span>Successfully</span>
+        </h1>
+
+        <p id="successModalMessage" style="color:#d3d3d3; line-height:1.9; margin-top:18px; font-size:1.05rem;">
+            Customer profile and all associated data have been permanently removed.
+        </p>
+
+        <div class="popup-line" style="width:70%; height:1px; margin:35px auto; background: linear-gradient(to right, transparent, rgba(180,126,73,.7), transparent);"></div>
+
+        <button onclick="location.reload()" class="btn-success" style="padding:14px 45px; border-radius:50px; cursor:pointer; font-weight:600; font-size: 1rem; border: none; background: linear-gradient(135deg, #c69b63, #8d6238); color: white; transition: 0.3s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+            OK
+        </button>
+    </div>
+</div>
+
 <script>
 feather.replace();
+
+function openEditModal(
+    id,
+    firstName,
+    lastName,
+    email,
+    phone,
+    status
+){
+    document.getElementById("editModal").style.display = "flex";
+    document.getElementById("editCustomerID").value = id;
+    document.getElementById("editFirstName").value = firstName;
+    document.getElementById("editLastName").value = lastName;
+    document.getElementById("editEmail").value = email;
+    document.getElementById("editPhone").value = phone;
+    document.getElementById("editStatus").value = status;
+    document.getElementById("editPassword").value = "";
+}
+
+function closeEditModal(){
+    document.getElementById("editModal").style.display = "none";
+    document.getElementById("editPassword").value = "";
+}
+
+var confirmCallback = null;
+
+function showCinematicConfirm(title, message, iconName, bgGradient, shadowColor, callback) {
+    document.getElementById("confirmModalTitle").innerHTML = title;
+    document.getElementById("confirmModalMessage").innerHTML = message;
+    
+    var circle = document.getElementById("confirmModalCircle");
+    circle.style.background = bgGradient;
+    circle.style.boxShadow = "0 0 35px " + shadowColor;
+    
+    var icon = document.getElementById("confirmModalIcon");
+    icon.setAttribute("data-feather", iconName);
+    
+    confirmCallback = callback;
+    document.getElementById("cinematicConfirmModal").style.display = "flex";
+    if (window.feather) {
+        window.feather.replace();
+    }
+}
+
+function closeConfirmModal() {
+    document.getElementById("cinematicConfirmModal").style.display = "none";
+}
+
+window.addEventListener('DOMContentLoaded', function() {
+    var btn = document.getElementById("confirmYesBtn");
+    if (btn) {
+        btn.onclick = function() {
+            closeConfirmModal();
+            if (confirmCallback) {
+                confirmCallback();
+            }
+        };
+    }
+});
+
+window.alert = function(message) {
+    var title = document.getElementById("successModalTitle");
+    var desc = document.getElementById("successModalMessage");
+    var circle = document.getElementById("successModalCircle");
+    var icon = document.getElementById("successModalIcon");
+    var modal = document.getElementById("cinematicSuccessModal");
+    
+    if (title && desc && circle && icon && modal) {
+        title.innerHTML = "Notification";
+        desc.innerHTML = message;
+        
+        if (message.toLowerCase().includes("fail") || message.toLowerCase().includes("error")) {
+            circle.style.background = "linear-gradient(135deg, #e74c3c, #c0392b)";
+            circle.style.boxShadow = "0 0 35px rgba(231, 76, 60, 0.45)";
+            icon.setAttribute("data-feather", "alert-circle");
+        } else {
+            circle.style.background = "linear-gradient(135deg, #c69b63, #8d6238)";
+            circle.style.boxShadow = "0 0 35px rgba(180, 126, 73, 0.45)";
+            icon.setAttribute("data-feather", "info");
+        }
+        
+        modal.style.display = "flex";
+        if (window.feather) window.feather.replace();
+    } else {
+        console.warn("Custom alert modal elements not found: " + message);
+    }
+};
+
+function deleteCustomer(id) {
+    showCinematicConfirm(
+        "Delete <span>Customer</span>",
+        "Are you sure you want to permanently delete this customer and all their bookings?",
+        "trash-2",
+        "linear-gradient(135deg, #e74c3c, #c0392b)",
+        "rgba(231, 76, 60, 0.45)",
+        function() {
+            fetch("DeleteCustomerServlet?id=" + id + "&ajax=true", { method: "POST" })
+            .then(response => response.text())
+            .then(data => {
+                if (data.trim() === "success") {
+                    var circle = document.getElementById("successModalCircle");
+                    circle.style.background = "linear-gradient(135deg, #e74c3c, #c0392b)";
+                    circle.style.boxShadow = "0 0 35px rgba(231, 76, 60, 0.45)";
+                    
+                    var icon = document.getElementById("successModalIcon");
+                    icon.setAttribute("data-feather", "trash-2");
+                    
+                    document.getElementById("successModalTitle").innerHTML = "Deleted <span>Successfully</span>";
+                    document.getElementById("successModalMessage").innerHTML = "Customer profile and all associated data have been permanently removed.";
+                    
+                    document.getElementById("cinematicSuccessModal").style.display = "flex";
+                    if (window.feather) {
+                        window.feather.replace();
+                    }
+                } else {
+                    alert("Delete failed: " + data);
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert("Error deleting customer.");
+            });
+        }
+    );
+}
+
+// Intercept Edit Customer Form submission with cinematic confirmation and AJAX success modals
+window.addEventListener('DOMContentLoaded', function() {
+    var editForm = document.querySelector('#editModal form');
+    if (editForm) {
+        editForm.onsubmit = function(e) {
+            e.preventDefault();
+            var form = this;
+            showCinematicConfirm(
+                "Update <span>Customer</span>",
+                "Are you sure you want to save modifications to this customer profile?",
+                "user-check",
+                "linear-gradient(135deg, #c69b63, #8d6238)",
+                "rgba(180, 126, 73, 0.45)",
+                function() {
+                    var formData = new FormData(form);
+                    var params = new URLSearchParams(formData);
+                    fetch("UpdateCustomerServlet", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                        body: params.toString()
+                    })
+                    .then(response => {
+                        closeEditModal();
+                        
+                        var circle = document.getElementById("successModalCircle");
+                        circle.style.background = "linear-gradient(135deg, #c69b63, #8d6238)";
+                        circle.style.boxShadow = "0 0 35px rgba(180, 126, 73, 0.45)";
+                        
+                        var icon = document.getElementById("successModalIcon");
+                        icon.setAttribute("data-feather", "check");
+                        
+                        document.getElementById("successModalTitle").innerHTML = "Updated <span>Successfully</span>";
+                        document.getElementById("successModalMessage").innerHTML = "Customer profile changes have been saved to the database.";
+                        
+                        document.getElementById("cinematicSuccessModal").style.display = "flex";
+                        if (window.feather) {
+                            window.feather.replace();
+                        }
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        alert("Error updating customer.");
+                    });
+                }
+            );
+        };
+    }
+});
+
+// Table Column Sorting Utility
+function sortTable(tableId, colIndex, isNumeric) {
+    const table = document.getElementById(tableId);
+    if (!table) return;
+    const tbody = table.querySelector('tbody');
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+    
+    let dir = table.getAttribute('data-sort-dir') === 'asc' ? 'desc' : 'asc';
+    table.setAttribute('data-sort-dir', dir);
+    
+    const sortedRows = rows.sort((a, b) => {
+        let cellA = a.cells[colIndex];
+        let cellB = b.cells[colIndex];
+        if (!cellA || !cellB) return 0;
+        
+        let valA = cellA.innerText.trim();
+        let valB = cellB.innerText.trim();
+        
+        if (isNumeric) {
+            let numA = parseFloat(valA.replace(/[^\d.-]/g, ''));
+            let numB = parseFloat(valB.replace(/[^\d.-]/g, ''));
+            if (isNaN(numA)) numA = 0;
+            if (isNaN(numB)) numB = 0;
+            return dir === 'asc' ? numA - numB : numB - numA;
+        } else {
+            return dir === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
+        }
+    });
+    
+    tbody.innerHTML = '';
+    sortedRows.forEach(row => tbody.appendChild(row));
+    if (window.feather) feather.replace();
+}
 </script>
 
 </body>

@@ -90,6 +90,26 @@ public class LoginServlet extends HttpServlet {
                 String role =
                         rs.getString("Role");
 
+                String ajax = request.getParameter("ajax");
+                if ("true".equals(ajax)) {
+                    response.setContentType("text/plain");
+                    String redirectUrl = "";
+                    if (role.equals("ADMIN")) {
+                        redirectUrl = "admin-dashboard.jsp";
+                    } else if (role.equals("STAFF")) {
+                        redirectUrl = "staff-dashboard.jsp";
+                    } else {
+                        String packageId = request.getParameter("packageId");
+                        if (packageId != null && !packageId.trim().isEmpty()) {
+                            redirectUrl = "customer-dashboard.jsp?packageId=" + packageId + "#booking";
+                        } else {
+                            redirectUrl = "customer-dashboard.jsp";
+                        }
+                    }
+                    response.getWriter().write("success:" + redirectUrl + ":" + (rs.getString("FirstName") != null ? rs.getString("FirstName") : "User"));
+                    return;
+                }
+
                 if(role.equals("ADMIN")) {
 
                     response.sendRedirect(
@@ -105,14 +125,25 @@ public class LoginServlet extends HttpServlet {
 
                 }
                 else {
-
-                    response.sendRedirect(
-                            "customer-dashboard.jsp"
-                    );
+                    String packageId = request.getParameter("packageId");
+                    if (packageId != null && !packageId.trim().isEmpty()) {
+                        response.sendRedirect(
+                                "customer-dashboard.jsp?packageId=" + packageId + "#booking"
+                        );
+                    } else {
+                        response.sendRedirect(
+                                "customer-dashboard.jsp"
+                        );
+                    }
                 }
 
             } else {
-
+                String ajax = request.getParameter("ajax");
+                if ("true".equals(ajax)) {
+                    response.setContentType("text/plain");
+                    response.getWriter().write("error");
+                    return;
+                }
                 response.sendRedirect(
                         "authentication.jsp?error=1"
                 );

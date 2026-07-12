@@ -39,10 +39,18 @@ public class UpdatePackageServlet extends HttpServlet {
             ps.setInt(6, id);
 
             ps.executeUpdate();
+            ps.close();
+            conn.close();
 
-            res.sendRedirect(
-                    "packages.jsp?success=updated"
-            );
+            String isAjax = req.getParameter("ajax");
+            if ("true".equals(isAjax)) {
+                res.setContentType("text/plain");
+                res.getWriter().write("success");
+            } else {
+                res.sendRedirect(
+                        "packages.jsp?success=updated"
+                );
+            }
 
         } catch (Exception e) {
             e.printStackTrace();

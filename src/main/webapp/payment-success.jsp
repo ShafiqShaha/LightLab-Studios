@@ -1,13 +1,10 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
 
 <%
-    String fullName =
-            (String) session.getAttribute("fullName");
+    String fullName = (String) session.getAttribute("fullName");
 
-    if(fullName == null){
-
+    if (fullName == null) {
         response.sendRedirect("authentication.jsp");
-
         return;
     }
 %>
@@ -25,92 +22,67 @@
     <title>Payment Successful</title>
 
     <!-- GOOGLE FONT -->
-
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
           rel="stylesheet">
 
     <!-- FEATHER ICONS -->
-
     <script src="https://unpkg.com/feather-icons"></script>
 
     <!-- CSS -->
-
     <link rel="stylesheet"
-          href="css/style.css?v=15">
+          href="css/style.css?v=16">
 
 </head>
 
 <body>
 
-<!-- ========================================
-     PAYMENT SUCCESS PAGE
-======================================== -->
+<section class="payment-success-page">
 
-<section class="register-page">
+    <!-- Dark Overlay -->
+    <div class="payment-overlay"></div>
 
-    <!-- DARK OVERLAY -->
+    <!-- Success Popup -->
+    <div class="payment-popup">
 
-    <div class="register-overlay"></div>
-
-    <!-- SUCCESS CONTAINER -->
-
-    <div class="register-form-container">
-
-        <div class="register-form payment-success-box">
-
-            <!-- SUCCESS ICON -->
-
-            <div class="success-icon">
-
-                <i data-feather="check-circle"></i>
-
-            </div>
-
-            <!-- SUCCESS MESSAGE -->
-
-            <h2>
-
-                Payment Successful
-
-            </h2>
-
-            <p class="success-message">
-
-                Thank you,
-                <span><%= fullName %></span>
-
-                <br><br>
-
-                Your booking payment has been
-                successfully completed.
-
-            </p>
-
-            <!-- BUTTONS -->
-
-            <div class="success-buttons">
-
-                <a href="customer-dashboard.jsp"
-                   class="btn">
-
-                    Back To Dashboard
-
-                </a>
-
-            </div>
-
+        <div class="success-circle">
+            <i data-feather="check"></i>
         </div>
+
+        <h1>Payment Successful</h1>
+
+        <p>
+            Thank you,
+            <span><%= fullName %></span>
+        </p>
+
+        <p class="payment-description">
+            Your booking has been confirmed successfully.
+            <br>
+            We look forward to capturing your special moments.
+        </p>
+
+        <div class="popup-line"></div>
+
+        <p class="booking-status">
+            Booking Status
+        </p>
+
+        <span class="status-badge">
+            CONFIRMED
+        </span>
+
+        <br><br>
+
+        <a href="customer-dashboard.jsp" class="btn-success">
+            Back To Dashboard
+        </a>
 
     </div>
 
 </section>
 
-<!-- FEATHER ICONS -->
-
 <script>
-
     feather.replace();
-
 </script>
 
 </body>

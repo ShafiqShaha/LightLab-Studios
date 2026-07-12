@@ -45,9 +45,13 @@ public class EnableUserServlet extends HttpServlet {
 
             ps.executeUpdate();
 
-            response.sendRedirect(
-                    "manage-users.jsp?success=enabled"
-            );
+            String isAjax = request.getParameter("ajax");
+            if ("true".equals(isAjax)) {
+                response.setContentType("text/plain");
+                response.getWriter().write("success");
+            } else {
+                response.sendRedirect("manage-users.jsp?success=enabled");
+            }
 
         } catch(Exception e) {
 
@@ -75,9 +79,13 @@ public class EnableUserServlet extends HttpServlet {
                 }
 
             } catch(Exception e) {
-
                 e.printStackTrace();
             }
         }
+    }
+
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        doGet(request, response);
     }
 }

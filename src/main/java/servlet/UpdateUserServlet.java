@@ -43,6 +43,9 @@ public class UpdateUserServlet extends HttpServlet {
         String status =
                 request.getParameter("status");
 
+        String password =
+                request.getParameter("password");
+
         Connection conn = null;
 
         PreparedStatement ps = null;
@@ -52,15 +55,29 @@ public class UpdateUserServlet extends HttpServlet {
             conn =
                     DBConnection.getConnection();
 
-            String sql =
-                    "UPDATE USERS " +
-                            "SET FirstName=?, " +
-                            "LastName=?, " +
-                            "Username=?, " +
-                            "Email=?, " +
-                            "Role=?, " +
-                            "AccountStatus=? " +
-                            "WHERE UserID=?";
+            boolean updatePass = (password != null && !password.trim().isEmpty());
+            String sql = "";
+            
+            if (updatePass) {
+                sql = "UPDATE USERS " +
+                      "SET FirstName=?, " +
+                      "LastName=?, " +
+                      "Username=?, " +
+                      "Email=?, " +
+                      "Role=?, " +
+                      "AccountStatus=?, " +
+                      "Password=? " +
+                      "WHERE UserID=?";
+            } else {
+                sql = "UPDATE USERS " +
+                      "SET FirstName=?, " +
+                      "LastName=?, " +
+                      "Username=?, " +
+                      "Email=?, " +
+                      "Role=?, " +
+                      "AccountStatus=? " +
+                      "WHERE UserID=?";
+            }
 
             ps =
                     conn.prepareStatement(sql);
@@ -77,8 +94,12 @@ public class UpdateUserServlet extends HttpServlet {
 
             ps.setString(6, status);
 
-            ps.setInt(7,
-                    Integer.parseInt(userID));
+            if (updatePass) {
+                ps.setString(7, password.trim());
+                ps.setInt(8, Integer.parseInt(userID));
+            } else {
+                ps.setInt(7, Integer.parseInt(userID));
+            }
 
             ps.executeUpdate();
 

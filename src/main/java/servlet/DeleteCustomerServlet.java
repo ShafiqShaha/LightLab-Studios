@@ -25,45 +25,58 @@ public class DeleteCustomerServlet extends HttpServlet {
                         request.getParameter("id"));
 
         Connection conn=null;
-        PreparedStatement ps=null;
+        PreparedStatement psPay=null;
+        PreparedStatement psBook=null;
+        PreparedStatement psUser=null;
 
         try{
+            conn = DBConnection.getConnection();
+            conn.setAutoCommit(false);
 
-            conn=
-                    DBConnection.getConnection();
+            // 1. Delete payments associated with customer bookings
+            psPay = conn.prepareStatement("DELETE FROM PAYMENT WHERE BookingID IN (SELECT BookingID FROM BOOKING WHERE CustomerID=?)");
+            psPay.setInt(1, id);
+            psPay.executeUpdate();
 
-            ps=
-                    conn.prepareStatement(
+            // 2. Delete bookings associated with customer
+            psBook = conn.prepareStatement("DELETE FROM BOOKING WHERE CustomerID=?");
+            psBook.setInt(1, id);
+            psBook.executeUpdate();
 
-                            "DELETE FROM users WHERE UserID=?"
+            // 3. Delete user record
+            psUser = conn.prepareStatement("DELETE FROM USERS WHERE UserID=?");
+            psUser.setInt(1, id);
+            psUser.executeUpdate();
 
-                    );
-
-            ps.setInt(1,id);
-
-            ps.executeUpdate();
-
+            conn.commit();
         }
         catch(Exception e){
-
+            if (conn != null) {
+                try { conn.rollback(); } catch(Exception ex) {}
+            }
             e.printStackTrace();
-
         }
         finally{
-
             try{
-
-                if(ps!=null)
-                    ps.close();
-
-                if(conn!=null)
-                    conn.close();
-
+                if(psPay!=null) psPay.close();
+                if(psBook!=null) psBook.close();
+                if(psUser!=null) psUser.close();
+                if(conn!=null) conn.close();
             }
             catch(Exception ex){}
         }
 
-        response.sendRedirect(
-                "customer-management.jsp");
+        String isAjax = request.getParameter("ajax");
+        if ("true".equals(isAjax)) {
+            response.setContentType("text/plain");
+            response.getWriter().write("success");
+        } else {
+            response.sendRedirect("customer-management.jsp");
+        }
+    }
+
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        doGet(request, response);
     }
 }

@@ -64,8 +64,13 @@ public class PaymentServlet extends HttpServlet {
             paymentPs.setDouble(2,
                     Double.parseDouble(paymentAmount));
 
+            String dbPaymentMethod = "ONLINE_PAYMENT";
+            if ("Bank Transfer".equalsIgnoreCase(paymentMethod)) {
+                dbPaymentMethod = "BANK_TRANSFER";
+            }
+
             paymentPs.setString(3,
-                    paymentMethod);
+                    dbPaymentMethod);
 
             paymentPs.setString(4,
                     "PAID");
@@ -91,14 +96,27 @@ public class PaymentServlet extends HttpServlet {
             bookingPs.executeUpdate();
 
             // REDIRECT SUCCESS
-
-            response.sendRedirect(
-                    "payment-success.jsp"
-            );
+            String isAjax = request.getParameter("ajax");
+            if ("true".equals(isAjax)) {
+                response.setContentType("text/plain");
+                response.getWriter().write("success");
+            } else {
+                response.sendRedirect("payment-success.jsp");
+            }
 
         } catch(Exception e) {
 
             e.printStackTrace();
+            String isAjax = request.getParameter("ajax");
+            if ("true".equals(isAjax)) {
+                try {
+                    response.setContentType("text/plain");
+                    response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+                    response.getWriter().write(e.getMessage() != null ? e.getMessage() : "Database Error");
+                } catch(Exception ex) {
+                    ex.printStackTrace();
+                }
+            }
 
         } finally {
 
