@@ -447,6 +447,25 @@
             </div>
         </section>
 
+        <!-- ========================================
+             FOOTER
+        ======================================== -->
+
+        <footer>
+
+            <div class="credit">
+
+                <p>
+
+                    © 2026 LightLab Production |
+                    Staff Dashboard
+
+                </p>
+
+            </div>
+
+        </footer>
+
     </main>
 </div>
 
@@ -459,7 +478,7 @@
         if (!table) return;
         const rows = table.querySelectorAll('tbody tr');
         const limit = selectEl.value === 'all' ? rows.length : parseInt(selectEl.value);
-        
+
         rows.forEach((row, index) => {
             if (index < limit) {
                 row.style.display = '';
@@ -475,18 +494,18 @@
         if (!table) return;
         const tbody = table.querySelector('tbody');
         const rows = Array.from(tbody.querySelectorAll('tr'));
-        
+
         let dir = table.getAttribute('data-sort-dir') === 'asc' ? 'desc' : 'asc';
         table.setAttribute('data-sort-dir', dir);
-        
+
         const sortedRows = rows.sort((a, b) => {
             let cellA = a.cells[colIndex];
             let cellB = b.cells[colIndex];
             if (!cellA || !cellB) return 0;
-            
+
             let valA = cellA.innerText.trim();
             let valB = cellB.innerText.trim();
-            
+
             if (isNumeric) {
                 let numA = parseFloat(valA.replace(/[^\d.-]/g, ''));
                 let numB = parseFloat(valB.replace(/[^\d.-]/g, ''));
@@ -497,7 +516,7 @@
                 return dir === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
             }
         });
-        
+
         tbody.innerHTML = '';
         sortedRows.forEach(row => tbody.appendChild(row));
         feather.replace();
@@ -519,19 +538,30 @@
         ].filter(Boolean);
 
         function updateSidebarActive() {
-            let activeSectionId = "dashboard";
-            let minDistance = Infinity;
+            let activeSectionId = sections.length > 0 ? sections[0].id : "dashboard";
 
-            sections.forEach(section => {
-                const rect = section.getBoundingClientRect();
-                if (rect.top <= 200 && rect.bottom >= 150) {
-                    const distance = Math.abs(rect.top);
-                    if (distance < minDistance) {
-                        minDistance = distance;
+            // At (or very near) the very top of the page, always keep the
+            // first section active — even if a later, taller section happens
+            // to fill more of the viewport than the short first one does.
+            if (window.scrollY > 10) {
+                let maxVisible = 0;
+
+                // Otherwise, pick whichever section currently occupies the
+                // most visible space in the viewport. This naturally handles
+                // short sections, long sections, and end-of-page cases
+                // without needing special thresholds or scroll-position hacks.
+                sections.forEach(section => {
+                    const rect = section.getBoundingClientRect();
+                    const visibleTop = Math.max(rect.top, 0);
+                    const visibleBottom = Math.min(rect.bottom, window.innerHeight);
+                    const visibleHeight = Math.max(0, visibleBottom - visibleTop);
+
+                    if (visibleHeight > maxVisible) {
+                        maxVisible = visibleHeight;
                         activeSectionId = section.id;
                     }
-                }
-            });
+                });
+            }
 
             sidebarLinks.forEach(link => {
                 const href = link.getAttribute("href");

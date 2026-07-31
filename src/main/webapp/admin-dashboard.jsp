@@ -235,18 +235,18 @@ try {
                     ResultSet rsStaff = null;
                     try {
                         connStaff = DBConnection.getConnection();
-                        String staffSql = "SELECT u.UserID, u.FirstName, u.LastName, u.Email, COUNT(b.BookingID) AS AssignedCount " +
+                        String staffSql = "SELECT u.UserID, u.Username, u.FirstName, u.LastName, u.Email, COUNT(b.BookingID) AS AssignedCount " +
                                           "FROM USERS u " +
                                           "LEFT JOIN BOOKING b ON u.UserID = b.StaffID " +
                                           "WHERE u.Role = 'STAFF' " +
-                                          "GROUP BY u.UserID, u.FirstName, u.LastName, u.Email " +
+                                          "GROUP BY u.UserID, u.Username, u.FirstName, u.LastName, u.Email " +
                                           "ORDER BY u.UserID ASC";
                         psStaff = connStaff.prepareStatement(staffSql);
                         rsStaff = psStaff.executeQuery();
                         while (rsStaff.next()) {
                     %>
                         <tr>
-                            <td>LLS<%= String.format("%03d", rsStaff.getInt("UserID")) %></td>
+                            <td><%= rsStaff.getString("Username") %></td>
                             <td><%= rsStaff.getString("FirstName") %> <%= rsStaff.getString("LastName") %></td>
                             <td><%= rsStaff.getString("Email") %></td>
                             <td><%= rsStaff.getInt("AssignedCount") %></td>
@@ -333,6 +333,26 @@ try {
                 </table>
             </div>
         </section>
+
+        <!-- ========================================
+             FOOTER
+        ======================================== -->
+
+        <footer>
+
+            <div class="credit">
+
+                <p>
+
+                    © 2026 LightLab Production |
+                    Admin Dashboard
+
+                </p>
+
+            </div>
+
+        </footer>
+
     </main>
 </div>
 
@@ -360,18 +380,18 @@ try {
         if (!table) return;
         const tbody = table.querySelector('tbody');
         const rows = Array.from(tbody.querySelectorAll('tr'));
-        
+
         let dir = table.getAttribute('data-sort-dir') === 'asc' ? 'desc' : 'asc';
         table.setAttribute('data-sort-dir', dir);
-        
+
         const sortedRows = rows.sort((a, b) => {
             let cellA = a.cells[colIndex];
             let cellB = b.cells[colIndex];
             if (!cellA || !cellB) return 0;
-            
+
             let valA = cellA.innerText.trim();
             let valB = cellB.innerText.trim();
-            
+
             if (isNumeric) {
                 let numA = parseFloat(valA.replace(/[^\d.-]/g, ''));
                 let numB = parseFloat(valB.replace(/[^\d.-]/g, ''));
@@ -382,7 +402,7 @@ try {
                 return dir === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
             }
         });
-        
+
         tbody.innerHTML = '';
         sortedRows.forEach(row => tbody.appendChild(row));
         feather.replace();
@@ -404,17 +424,20 @@ try {
         ].filter(Boolean);
 
         function updateSidebarActive() {
-            let activeSectionId = "dashboard";
-            let minDistance = Infinity;
+            // Classic scrollspy approach: track whichever section's top has
+            // most recently crossed a small offset near the top of the
+            // viewport (rather than comparing total visible pixels, which
+            // unfairly favors taller sections over short ones like the
+            // Dashboard cards row).
+            const offset = 200;
+            let activeSectionId = sections.length > 0 ? sections[0].id : "dashboard";
+            let bestTop = -Infinity;
 
             sections.forEach(section => {
                 const rect = section.getBoundingClientRect();
-                if (rect.top <= 200 && rect.bottom >= 150) {
-                    const distance = Math.abs(rect.top);
-                    if (distance < minDistance) {
-                        minDistance = distance;
-                        activeSectionId = section.id;
-                    }
+                if (rect.top <= offset && rect.top > bestTop) {
+                    bestTop = rect.top;
+                    activeSectionId = section.id;
                 }
             });
 

@@ -1,0 +1,5 @@
+# Database Configuration Template
+# Copy this file to 'db.properties' and set your database password.
+db.url=jdbc:mysql://localhost:3306/lightlab_db?useSSL=false&serverTimezone=UTC
+db.user=root
+db.password=YOUR_DB_PASSWORD_HERE

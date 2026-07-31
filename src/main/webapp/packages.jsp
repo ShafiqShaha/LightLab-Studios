@@ -314,6 +314,25 @@ content="width=device-width, initial-scale=1.0">
 
         </section>
 
+        <!-- ========================================
+             FOOTER
+        ======================================== -->
+
+        <footer>
+
+            <div class="credit">
+
+                <p>
+
+                    © 2026 LightLab Production |
+                    Packages
+
+                </p>
+
+            </div>
+
+        </footer>
+
     </main>
 
 </div>

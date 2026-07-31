@@ -503,6 +503,25 @@
             </table>
             </div>
         </div>
+        <!-- ========================================
+             FOOTER
+        ======================================== -->
+
+        <footer>
+
+            <div class="credit">
+
+                <p>
+
+                    © 2026 LightLab Production |
+                    Reports
+
+                </p>
+
+            </div>
+
+        </footer>
+
     </main>
 
 </div>

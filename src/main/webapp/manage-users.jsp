@@ -732,6 +732,25 @@
                 </div>
             </div>
         </div>
+        <!-- ========================================
+             FOOTER
+        ======================================== -->
+
+        <footer>
+
+            <div class="credit">
+
+                <p>
+
+                    © 2026 LightLab Production |
+                    Manage Users
+
+                </p>
+
+            </div>
+
+        </footer>
+
     </main>
 
 </div>

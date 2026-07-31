@@ -28,6 +28,14 @@ public class UpdateCustomerServlet extends HttpServlet {
         String status = request.getParameter("status");
         String password = request.getParameter("password");
 
+        if (phone != null) {
+            phone = phone.trim();
+        }
+        if (phone == null || !phone.matches("^0[0-9]{9}$")) {
+            response.sendRedirect("customer-management.jsp?error=" + java.net.URLEncoder.encode("Phone number must be exactly 10 digits following Malaysian format (e.g. 0123456789)", "UTF-8"));
+            return;
+        }
+
         Connection conn = null;
         PreparedStatement ps = null;
 

@@ -476,6 +476,17 @@
     }
 
     document.addEventListener("DOMContentLoaded", function() {
+        // Auto-select the Login or Register tab based on the ?tab= URL
+        // parameter, so links like authentication.jsp?tab=register open
+        // directly on the correct form instead of always defaulting to Login.
+        const urlParams = new URLSearchParams(window.location.search);
+        const requestedTab = urlParams.get("tab");
+        if (requestedTab === "register") {
+            showForm("register");
+        } else if (requestedTab === "login") {
+            showForm("login");
+        }
+
         if (loginForm) {
             loginForm.addEventListener("submit", function(e) {
                 e.preventDefault();

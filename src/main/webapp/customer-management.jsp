@@ -186,52 +186,59 @@ if(fullName == null || role == null || !"ADMIN".equals(role)){
                     rs = ps.executeQuery();
 
                     while(rs.next()){
+                        String rawUsername = rs.getString("Username");
+                        String rawFirstName = rs.getString("FirstName");
+                        String rawLastName = rs.getString("LastName");
+                        String rawEmail = rs.getString("Email");
+                        String rawPhone = rs.getString("PhoneNumber");
+                        String rawStatus = rs.getString("AccountStatus");
+
+                        String displayUsername = (rawUsername != null && !rawUsername.trim().isEmpty() && !"null".equalsIgnoreCase(rawUsername.trim())) ? rawUsername : "No info";
+
+                        String fn = (rawFirstName != null && !"null".equalsIgnoreCase(rawFirstName.trim())) ? rawFirstName.trim() : "";
+                        String ln = (rawLastName != null && !"null".equalsIgnoreCase(rawLastName.trim())) ? rawLastName.trim() : "";
+                        String displayName = (fn + " " + ln).trim();
+                        if (displayName.isEmpty()) {
+                            displayName = "No info";
+                        }
+
+                        String displayEmail = (rawEmail != null && !rawEmail.trim().isEmpty() && !"null".equalsIgnoreCase(rawEmail.trim())) ? rawEmail : "No info";
+
+                        String displayPhone = (rawPhone != null && !rawPhone.trim().isEmpty() && !"null".equalsIgnoreCase(rawPhone.trim())) ? rawPhone : "No info";
+
+                        String displayStatus = (rawStatus != null && !rawStatus.trim().isEmpty() && !"null".equalsIgnoreCase(rawStatus.trim())) ? rawStatus : "No info";
                 %>
 
                     <tr>
 
                         <td>
-                            <%=rs.getString("Username")%>
+                            <%= displayUsername %>
                         </td>
 
                         <td>
-                            <%=rs.getString("FirstName")%>
-                            <%=rs.getString("LastName")%>
+                            <%= displayName %>
                         </td>
 
                         <td>
-                            <%=rs.getString("Email")%>
+                            <%= displayEmail %>
                         </td>
 
                         <td>
-                            <%=rs.getString("PhoneNumber")%>
+                            <%= displayPhone %>
                         </td>
 
                         <td>
 
-                            <span class="<%=
+                            <span class="<%= "ACTIVE".equals(rawStatus) ? "status-active" : "status-disabled" %>">
 
-                            "ACTIVE".equals(
-                            rs.getString("AccountStatus"))
-
-                            ?
-
-                            "status-active"
-
-                            :
-
-                            "status-disabled"
-
-                            %>">
-
-                            <%=rs.getString("AccountStatus")%>
+                            <%= displayStatus %>
 
                             </span>
 
                         </td>
 
                         <td class="action-buttons">
-                            <button class="edit-btn" onclick="openEditModal('<%=rs.getInt("UserID")%>', '<%=rs.getString("FirstName") != null ? rs.getString("FirstName").replace("'", "\\'") : ""%>', '<%=rs.getString("LastName") != null ? rs.getString("LastName").replace("'", "\\'") : ""%>', '<%=rs.getString("Email") != null ? rs.getString("Email").replace("'", "\\'") : ""%>', '<%=rs.getString("PhoneNumber") != null ? rs.getString("PhoneNumber").replace("'", "\\'") : ""%>', '<%=rs.getString("AccountStatus") != null ? rs.getString("AccountStatus").replace("'", "\\'") : ""%>')">Edit</button>
+                            <button class="edit-btn" onclick="openEditModal('<%=rs.getInt("UserID")%>', '<%=rawFirstName != null ? rawFirstName.replace("'", "\\'") : ""%>', '<%=rawLastName != null ? rawLastName.replace("'", "\\'") : ""%>', '<%=rawEmail != null ? rawEmail.replace("'", "\\'") : ""%>', '<%=rawPhone != null ? rawPhone.replace("'", "\\'") : ""%>', '<%=rawStatus != null ? rawStatus.replace("'", "\\'") : ""%>')">Edit</button>
                             <button class="delete-btn" onclick="deleteCustomer('<%=rs.getInt("UserID")%>')">Delete</button>
                         </td>
 
@@ -389,8 +396,8 @@ if(fullName == null || role == null || !"ADMIN".equals(role)){
                         </div>
 
                         <div class="input-box" style="margin:0;">
-                            <label style="display:block; color:#aaa; font-size:0.85rem; margin-bottom:6px; font-weight:500;">Phone Number</label>
-                            <input type="text" name="phone" id="editPhone" required style="width:100%; padding:11px 15px; border-radius:8px; border:1px solid rgba(255,255,255,0.1); background:rgba(0,0,0,0.3); color:white; outline:none; transition:0.3s;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
+                            <label style="display:block; color:#aaa; font-size:0.85rem; margin-bottom:6px; font-weight:500;">Phone Number <span style="color:#888; font-size:0.75rem;">(10 digits Malaysia format, e.g. 0123456789)</span></label>
+                            <input type="tel" name="phone" id="editPhone" required maxlength="10" pattern="^0[0-9]{9}$" placeholder="0123456789" style="width:100%; padding:11px 15px; border-radius:8px; border:1px solid rgba(255,255,255,0.1); background:rgba(0,0,0,0.3); color:white; outline:none; transition:0.3s;" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
                         </div>
 
                         <div class="input-box" style="margin:0;">
@@ -418,6 +425,25 @@ if(fullName == null || role == null || !"ADMIN".equals(role)){
                 </div>
             </div>
         </div>
+
+        <!-- ========================================
+             FOOTER
+        ======================================== -->
+
+        <footer>
+
+            <div class="credit">
+
+                <p>
+
+                    © 2026 LightLab Production |
+                    Customer Management
+
+                </p>
+
+            </div>
+
+        </footer>
 
     </main>
 
@@ -668,6 +694,12 @@ window.addEventListener('DOMContentLoaded', function() {
     if (editForm) {
         editForm.onsubmit = function(e) {
             e.preventDefault();
+            var phoneVal = document.getElementById("editPhone").value.trim();
+            var malaysianPhoneRegex = /^0[0-9]{9}$/;
+            if (!malaysianPhoneRegex.test(phoneVal)) {
+                alert("Invalid Phone Number: Malaysian phone number must be exactly 10 digits starting with 0 (e.g. 0123456789).");
+                return false;
+            }
             var form = this;
             showCinematicConfirm(
                 "Update <span>Customer</span>",

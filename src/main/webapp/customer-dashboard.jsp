@@ -614,7 +614,7 @@
                         <label style="display:block; color:#aaa; font-size:0.85rem; margin-bottom:6px; font-weight:500;">
                             Event Date <span class="required-star">*</span>
                         </label>
-                        <input type="date" name="eventDate" required style="width:100%; padding:11px 15px; border-radius:8px; border:1px solid rgba(255,255,255,0.1); background:rgba(0,0,0,0.3); color:white; outline:none; transition:0.3s;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
+                        <input type="date" id="eventDateInput" name="eventDate" required style="width:100%; padding:11px 15px; border-radius:8px; border:1px solid rgba(255,255,255,0.1); background:rgba(0,0,0,0.3); color:white; outline:none; transition:0.3s;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
                     </div>
                     <div class="input-box" style="margin:0;">
                         <label style="display:block; color:#aaa; font-size:0.85rem; margin-bottom:6px; font-weight:500;">
@@ -624,18 +624,18 @@
                     </div>
                 </div>
 
-                <!-- Address (Optional) -->
+                <!-- Address (Required) -->
                 <div class="input-box" style="margin:0;">
                     <label style="display:block; color:#aaa; font-size:0.85rem; margin-bottom:6px; font-weight:500;">
-                        Event / Venue Address <span style="font-size:0.75rem; color:#666;">(Optional for Studio)</span>
+                        Event / Venue Address <span class="required-star">*</span>
                     </label>
-                    <textarea name="eventAddress" style="width:100%; height:60px; padding:11px 15px; border-radius:8px; border:1px solid rgba(255,255,255,0.1); background:rgba(0,0,0,0.3); color:white; outline:none; resize:none; transition:0.3s;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'"></textarea>
+                    <textarea name="eventAddress" required style="width:100%; height:60px; padding:11px 15px; border-radius:8px; border:1px solid rgba(255,255,255,0.1); background:rgba(0,0,0,0.3); color:white; outline:none; resize:none; transition:0.3s;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'"></textarea>
                 </div>
 
                 <!-- Additional Details -->
                 <div class="input-box" style="margin:0;">
                     <label style="display:block; color:#aaa; font-size:0.85rem; margin-bottom:6px; font-weight:500;">
-                        Additional Details
+                        Additional Details <span style="font-size:0.75rem; color:#666;">(Optional for Studio)</span>
                     </label>
                     <textarea name="additionalDetails" style="width:100%; height:60px; padding:11px 15px; border-radius:8px; border:1px solid rgba(255,255,255,0.1); background:rgba(0,0,0,0.3); color:white; outline:none; resize:none; transition:0.3s;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'"></textarea>
                 </div>
@@ -804,9 +804,33 @@
 <script>
     feather.replace();
 
+    // Ensure the Event Date field can't be set to today or any past date.
+    // Booking must be made at least 1 day before the event date.
+    function enforceMinEventDate() {
+        const dateInput = document.getElementById("eventDateInput");
+        if (!dateInput) return;
+
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+
+        const yyyy = tomorrow.getFullYear();
+        const mm = String(tomorrow.getMonth() + 1).padStart(2, "0");
+        const dd = String(tomorrow.getDate()).padStart(2, "0");
+        const minDate = yyyy + "-" + mm + "-" + dd;
+
+        dateInput.min = minDate;
+
+        // If a previously selected date is now invalid (e.g. user left the
+        // tab open overnight), clear it so they must pick a valid date.
+        if (dateInput.value && dateInput.value < minDate) {
+            dateInput.value = "";
+        }
+    }
+
     // Modal control functions
     function openBookingModal() {
         document.getElementById("bookingModal").style.display = "flex";
+        enforceMinEventDate();
         if (window.feather) {
             window.feather.replace();
         }
@@ -825,6 +849,9 @@
     }
 
     document.addEventListener("DOMContentLoaded", function() {
+        // Set the minimum selectable event date (1 day ahead of today)
+        enforceMinEventDate();
+
         // Auto open if packageId or hash is booking
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.has("packageId") || window.location.hash === "#booking") {

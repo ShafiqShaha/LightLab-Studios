@@ -240,12 +240,12 @@
 
     <div class="navbar-extra">
         <!-- LOGIN BUTTON -->
-        <a href="authentication.jsp" class="nav-btn">
+        <a href="authentication.jsp?tab=login" class="nav-btn">
             Login
         </a>
 
         <!-- REGISTER BUTTON -->
-        <a href="authentication.jsp" class="nav-btn register-btn-nav">
+        <a href="authentication.jsp?tab=register" class="nav-btn register-btn-nav">
             Register
         </a>
 
